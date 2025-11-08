@@ -1,0 +1,42 @@
+services:
+  db:
+    image: mariadb:11
+    environment:
+      - MYSQL_ROOT_PASSWORD=12345
+      - MYSQL_DATABASE=wordpress
+      - MYSQL_USER=wordpress
+      - MYSQL_PASSWORD=wordpress123
+    volumes:
+      - wp_db:/var/lib/mysql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping -uroot -p12345 || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  wordpress:
+    image: wordpress:6-apache
+    ports:
+      - "8082:80"
+    environment:
+      - WORDPRESS_DB_TYPE=mysql
+      - WORDPRESS_DB_NAME=wordpress
+      - WORDPRESS_DB_USER=wordpress
+      - WORDPRESS_DB_PASSWORD=wordpress123
+      - WORDPRESS_DB_HOST=db
+      - WORDPRESS_ADMIN_USERNAME=admin
+      - WORDPRESS_ADMIN_PASSWORD=admin123
+      - WORDPRESS_DOMAIN=localhost
+    volumes:
+      - wp_file:/mnt/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:80 || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  wp_db:
+  wp_file:
